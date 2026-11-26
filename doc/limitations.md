@@ -16,7 +16,7 @@ Standard reflection is selected automatically for enum APIs when available.
 
 ## Nameof
 
-* `NAMEOF` and `NAMEOF_FULL` fail to compile for some expressions without a name, such as `static_cast<long>(x)`, `long(x)` and `sizeof(x)`. Other keywords are returned as is: `NAMEOF(nullptr)` gives `"nullptr"`. Operators and C-style casts are skipped: `NAMEOF(*p)` gives `"p"`, `NAMEOF((long)x)` gives `"x"`, `NAMEOF(a + b)` gives `"b"`.
+* `NAMEOF` and `NAMEOF_FULL` fail to compile for some expressions without a name, such as `static_cast<long>(x)`, `long(x)` and `sizeof(x)`. Other keywords are returned as is: `NAMEOF(nullptr)` gives `"nullptr"`. Operators and C-style casts are skipped: `NAMEOF(*p)` gives `"p"`, `NAMEOF((long)x)` gives `"x"`, `NAMEOF(a + b)` gives `"b"`. Both macros reject expressions that start with a digit or a character or string literal. For example, `NAMEOF(1 + b)` fails to compile.
 
 * A temporary `cstring` does not convert to `string_view` or `name_view`. Pointers into a non-empty temporary dangle after the full expression. Save `NAMEOF(x)` in a variable before keeping its `c_str()` or `data()` pointer.
 
@@ -81,6 +81,8 @@ Standard reflection is selected automatically for enum APIs when available.
   * For an enum without a custom range, check that its largest value has a name: `static_assert(!nameof::nameof_enum(E::Max).empty());`.
 
 * With compiler-specific reflection, names of aliased enum values are compiler-dependent.
+
+* When passing negative values to `nameof_enum_flag`, give unscoped enums a fixed underlying type, for example `enum Flags : int`.
 
 * `customize::enum_name(E)` takes precedence over either backend, including for values outside the range or reflected sequence. Flags use customization for each set bit and for zero.
 
