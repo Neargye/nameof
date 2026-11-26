@@ -261,8 +261,8 @@ namespace customize {
 // Compiler-specific enum reflection scans [min, max]. Redefine NAMEOF_ENUM_RANGE_MIN/MAX globally or specialize enum_range for a specific enum.
 template <typename E>
 struct enum_range {
-  inline static constexpr int min = NAMEOF_ENUM_RANGE_MIN;
-  inline static constexpr int max = NAMEOF_ENUM_RANGE_MAX;
+  inline static constexpr auto min = NAMEOF_ENUM_RANGE_MIN;
+  inline static constexpr auto max = NAMEOF_ENUM_RANGE_MAX;
 };
 
 // If you need custom enum names, specialize enum_name for that enum type.

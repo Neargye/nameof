@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2018 - 2026 Daniil Goncharov <neargye@gmail.com>.
 
-// Options that the header rejects while it is included.
+// These cases set options before the header reads them.
 #if NAMEOF_COMPILE_FAIL_CASE == 15
 #  define NAMEOF_REQUIRE_STD_REFLECTION
 #elif NAMEOF_COMPILE_FAIL_CASE == 16
@@ -13,6 +13,8 @@
 #  define NAMEOF_ASSERT(...) static_cast<void>(0)
 #elif NAMEOF_COMPILE_FAIL_CASE == 22
 #  define __PRETTY_FUNCTION__ __func__
+#elif NAMEOF_COMPILE_FAIL_CASE == 26
+#  define NAMEOF_ENUM_RANGE_MAX 1.5
 #endif
 
 #include <nameof.hpp>
@@ -210,6 +212,14 @@ int main() {}
 
 constexpr int cast_source = 0;
 constexpr auto functional_cast_name = NAMEOF(long(cast_source));
+
+int main() {}
+
+#elif NAMEOF_COMPILE_FAIL_CASE == 26
+
+enum class GlobalRange { Value };
+
+constexpr auto global_range_name = nameof::nameof_enum(GlobalRange::Value);
 
 int main() {}
 
