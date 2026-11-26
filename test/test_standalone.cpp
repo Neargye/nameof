@@ -62,6 +62,13 @@ static_assert(NAMEOF_POINTER(&weak_function) == "weak_function");
 enum UnfixedEnum { unfixed_first = 1, unfixed_second = 2 };
 
 enum class ZeroFlags : unsigned { zero_none = 0, zero_first = 1 };
+enum class ZeroOnlyFlags : unsigned { None = 0 };
+enum class CustomZeroFlags : unsigned { Both = 3 };
+
+template <>
+constexpr nameof::string_view nameof::customize::enum_name<CustomZeroFlags>(CustomZeroFlags value) noexcept {
+  return value == CustomZeroFlags{} ? "None" : "";
+}
 
 #if defined(NAMEOF_ENUM_SUPPORTED)
 static_assert(nameof::nameof_enum(unfixed_second) == "unfixed_second");
@@ -128,12 +135,17 @@ int main() {
   if (nameof::nameof_enum_flag(static_cast<UnfixedEnum>(3)) != "unfixed_first|unfixed_second") {
     return 2;
   }
+  const auto custom_zero = nameof::nameof_enum_flag(CustomZeroFlags{});
 #  if defined(NAMEOF_NO_NAMED_ZERO_IN_FLAGS)
+  if (!custom_zero.empty() || !nameof::nameof_enum_flag(ZeroOnlyFlags::None).empty()) {
+    return 7;
+  }
   if (!nameof::nameof_enum_flag(ZeroFlags::zero_none).empty() || nameof::nameof_enum_flag(ZeroFlags::zero_first) != "zero_first") {
     return 7;
   }
 #  else
-  if (nameof::nameof_enum_flag(ZeroFlags::zero_none) != "zero_none" || nameof::nameof_enum_flag(ZeroFlags::zero_first) != "zero_first") {
+  if (custom_zero != "None" || nameof::nameof_enum_flag(ZeroFlags::zero_none) != "zero_none" ||
+      nameof::nameof_enum_flag(ZeroFlags::zero_first) != "zero_first") {
     return 7;
   }
 #  endif

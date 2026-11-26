@@ -2173,7 +2173,10 @@ template <typename E>
   using U = detail::make_unsigned_t<std::underlying_type_t<D>>;
   static_assert(detail::supported_v<is_nameof_enum_supported, D>, "nameof::nameof_enum_flag is not supported by this compiler (https://github.com/Neargye/nameof#compiler-compatibility).");
 #if !defined(NAMEOF_DETAIL_USE_STD_REFLECTION)
-  static_assert(detail::has_names_v<D, true> || !detail::flag_zero_name<D>().empty(), "nameof::nameof_enum_flag requires a defined enum with a single-bit enumerator, a named zero or a custom flag name.");
+  // A disabled zero name can exceed the cstring length limit.
+  if constexpr (!detail::has_names_v<D, true> && customize::enum_name<D>(D{}).empty()) {
+    static_assert(!detail::enum_name_v<D, D{}>.empty(), "nameof::nameof_enum_flag requires a defined enum with a single-bit enumerator, a named zero or a custom flag name.");
+  }
 #endif
 
   string name;
